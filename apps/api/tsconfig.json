@@ -1,0 +1,38 @@
+{
+  "compilerOptions": {
+    // Code ko kis JavaScript version me convert karna hai
+    "target": "ES2022",
+
+    // Node.js ka purana aur stable module system use karenge
+    "module": "commonjs",
+    "moduleResolution": "node",
+
+    // ES2022 ki built-in features TypeScript ko pehchanne do
+    "lib": ["ES2022"],
+
+    // Converted JavaScript files dist folder me jayengi
+    "outDir": "dist",
+
+    // Hamara asal TypeScript code src folder me hai
+    "rootDir": "src",
+
+    // Strict mode: type ki galtiyan pehle din se pakri jayengi
+    "strict": true,
+
+    // import express from "express" jaisi syntax allow karo
+    "esModuleInterop": true,
+
+    // Libraries ki type files check karne me time waste na karo
+    "skipLibCheck": true,
+
+    // File naam ke capital/small letters me galti pakro
+    // Maslan app.ts aur App.ts ko alag samjho
+    "forceConsistentCasingInFileNames": true,
+
+    // JSON files ko import karne ki ijazat do
+    "resolveJsonModule": true
+  },
+
+  // TypeScript sirf src folder ki files check karega
+  "include": ["src"]
+}
