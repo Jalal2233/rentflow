@@ -1,0 +1,17 @@
+{
+  "name": "rentflow",
+  "version": "0.1.0",
+  "private": true,
+  "description": "AI-powered car rental management and automation platform",
+  "workspaces": [
+    "apps/web",
+    "apps/api"
+  ],
+  "scripts": {
+    "dev:web": "npm run dev --workspace=@rentflow/web",
+    "dev:api": "npm run dev --workspace=@rentflow/api"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

@@ -1,0 +1,28 @@
+# Dependencies
+node_modules/
+
+# Build output
+.next/
+dist/
+build/
+out/
+coverage/
+
+# Environment secrets
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Uploaded files (customer documents, inspection photos)
+uploads/
+
+# Logs and OS files
+*.log
+.DS_Store
+Thumbs.db
