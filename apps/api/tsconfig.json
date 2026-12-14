@@ -3,9 +3,10 @@
     // Code ko kis JavaScript version me convert karna hai
     "target": "ES2022",
 
-    // Node.js ka purana aur stable module system use karenge
-    "module": "commonjs",
-    "moduleResolution": "node",
+   // NodeNext: aaj ke Node.js ka modern module system
+    // Ye setting package ki type files sahi dhoondti hai
+    "module": "NodeNext",
+     "moduleResolution": "NodeNext",
 
     // ES2022 ki built-in features TypeScript ko pehchanne do
     "lib": ["ES2022"],
