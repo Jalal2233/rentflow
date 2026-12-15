@@ -3,14 +3,15 @@
   // Asal files apni jagah par rahengi, kuch move nahi hoga
   "folders": [
     {
-      // Is section me sirf frontend ki files dikhengi
       "name": "FRONTEND",
       "path": "apps/web"
     },
     {
-      // Is section me sirf backend ki files dikhengi
       "name": "BACKEND",
       "path": "apps/api"
+    },
+    {
+      "path": "apps/ai-service"
     }
   ],
   "settings": {

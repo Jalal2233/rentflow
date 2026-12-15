@@ -1,0 +1,5 @@
+# API banane wali library
+fastapi
+
+# FastAPI ko chalane wala server
+uvicorn
