@@ -1,0 +1,23 @@
+{
+  // Sirf 2 sections: FRONTEND aur BACKEND
+  // Asal files apni jagah par rahengi, kuch move nahi hoga
+  "folders": [
+    {
+      // Is section me sirf frontend ki files dikhengi
+      "name": "FRONTEND",
+      "path": "apps/web"
+    },
+    {
+      // Is section me sirf backend ki files dikhengi
+      "name": "BACKEND",
+      "path": "apps/api"
+    }
+  ],
+  "settings": {
+    // node_modules bohat bara folder hai, isay chhupa do
+    // Delete nahi hoga, sirf nazar nahi aayega
+    "files.exclude": {
+      "**/node_modules": true
+    }
+  }
+}
