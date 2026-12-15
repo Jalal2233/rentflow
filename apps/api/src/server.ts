@@ -1,18 +1,31 @@
-// Sab se pehle .env file ki settings load karo
-// Ye line pehle is liye hai ke app banne se pehle values mil jayen
+// RentFlow backend server
+// Kaam: Database connect karke Express server start karna
+
+// .env file ki settings sab se pehle load karo
 import "dotenv/config";
 
-// .js is liye likha hai ke build ke baad file app.js banegi
-// NodeNext me import ke akhir me extension likhna lazmi hai
-// Ghabrana nahi, hamari asal file app.ts hi hai
+// Express app import karo, routes isi me hain
 import app from "./app.js";
 
-// .env se PORT ki value lo. Agar na mile to 5000 use karo
-// Number() is liye hai ke .env ki value hamesha text hoti hai
+// Database connect karne wala function import karo
+import { connectDatabase } from "./config/database.js";
+
+// Port .env se lo, na mile to 5000 use karo
 const port = Number(process.env.PORT ?? 5000);
 
-// Server ko is port par sunna shuru karo
-// Jab server chal jaye to terminal me message dikhao
-app.listen(port, () => {
-  console.log(`RentFlow API running on http://localhost:${port}`);
+// Server start karne wala main function
+async function startServer(): Promise<void> {
+  // Pehle database connect karo, phir hi server chalao
+  await connectDatabase();
+
+  // Database theek hai, ab server start karo
+  app.listen(port, () => {
+    console.log(`RentFlow API running on http://localhost:${port}`);
+  });
+}
+
+// Function chalao, error aaye to wajah print karke band ho jao
+startServer().catch((error: unknown) => {
+  console.error("Server start nahi ho saka:", error);
+  process.exit(1);
 });
