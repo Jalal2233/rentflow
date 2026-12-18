@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Tool ki banayi hui files, hamara code nahi
+    ".github/**",
   ]),
 ]);
 
