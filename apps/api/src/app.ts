@@ -1,11 +1,17 @@
 // cors: frontend ko backend se baat karne ki ijazat dene wala package
 import cors from "cors";
 
+// Auth ke routes import karo
+import authRoutes from "./modules/auth/auth.routes.js";
+
 // Cars ke routes import karo
 import vehicleRoutes from "./modules/vehicles/vehicle.routes.js";
 
 // express: backend server banane wala main framework
 import express from "express";
+
+// Cookies parhne ke liye
+import cookieParser from "cookie-parser";
 
 // Express app banao. Saare routes aur settings isi par lageinge
 const app = express();
@@ -27,6 +33,9 @@ app.use(
 // Maslan booking form ka data isi se req.body me aayega
 app.use(express.json());
 
+// Aane wali cookies ko req.cookies me rakho
+app.use(cookieParser());
+
 // Health check route: ye sirf ye batata hai ke backend zinda hai
 // Browser me http://localhost:5000/api/v1/health khol kar test hoga
 // _req ka matlab: request ka data yahan use nahi ho raha
@@ -47,6 +56,8 @@ app.get("/api/v1/health", (_req, res) => {
 
 // Cars wale saare addresses /api/v1/vehicles se shuru honge
 app.use("/api/v1/vehicles", vehicleRoutes);
+// Auth wale saare addresses /api/v1/auth se shuru honge
+app.use("/api/v1/auth", authRoutes);
 
 // App ko dusri files me use karne ke liye bahar bhejo
 // server.ts isi app ko chalayega
