@@ -1,6 +1,9 @@
 // cors: frontend ko backend se baat karne ki ijazat dene wala package
 import cors from "cors";
 
+// Cars ke routes import karo
+import vehicleRoutes from "./modules/vehicles/vehicle.routes.js";
+
 // express: backend server banane wala main framework
 import express from "express";
 
@@ -41,6 +44,9 @@ app.get("/api/v1/health", (_req, res) => {
     timestamp: new Date().toISOString(),
   });
 });
+
+// Cars wale saare addresses /api/v1/vehicles se shuru honge
+app.use("/api/v1/vehicles", vehicleRoutes);
 
 // App ko dusri files me use karne ke liye bahar bhejo
 // server.ts isi app ko chalayega
