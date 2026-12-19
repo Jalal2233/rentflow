@@ -3,6 +3,7 @@
 
 import { Suspense } from "react";
 import VehicleCard from "@/components/vehicles/VehicleCard";
+import AuthStatus from "@/components/auth/AuthStatus";
 import type { Vehicle } from "@/types/vehicle";
 
 // Backend ka address, env se aaye to wo, warna localhost
@@ -71,12 +72,17 @@ export default function HomePage() {
   return (
     <main className="mx-auto w-full max-w-6xl px-4 py-10">
       {/* Page ka title, ye foran dikhega */}
-      <header className="mb-8">
-        <h1 className="text-3xl font-bold text-zinc-900">RentFlow</h1>
-        <p className="mt-1 text-zinc-600">
-          Lahore me car rent par lo, asaan aur bharosay ke sath.
-        </p>
-      </header>
+     <header className="mb-8 flex flex-wrap items-start justify-between gap-4">
+  <div>
+    <h1 className="text-3xl font-bold text-zinc-900">RentFlow</h1>
+    <p className="mt-1 text-zinc-600">
+      Rent a car with ease and confidence.
+    </p>
+  </div>
+
+  {/* Login halat aur logout button */}
+  <AuthStatus />
+</header>
 
       {/* Data aane tak loading, phir cars */}
       <Suspense
