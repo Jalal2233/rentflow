@@ -95,6 +95,20 @@ const vehicleSchema = new Schema(
       default: "available",
       index: true,
     },
+
+    // Booking banate waqt car par lagne wala temporary lock
+    bookingLockToken: {
+      type: String,
+      default: null,
+      select: false,
+    },
+
+    // Lock kab khatam hoga, taake lock hamesha ke liye na phans jaye
+    bookingLockExpiresAt: {
+      type: Date,
+      default: null,
+      select: false,
+    },
   },
   {
     // createdAt aur updatedAt khud ban jayenge

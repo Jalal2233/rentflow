@@ -13,6 +13,8 @@ import express from "express";
 // Cookies parhne ke liye
 import cookieParser from "cookie-parser";
 
+import bookingRoutes from "./modules/bookings/booking.routes.js";
+
 // Express app banao. Saare routes aur settings isi par lageinge
 const app = express();
 
@@ -58,6 +60,8 @@ app.get("/api/v1/health", (_req, res) => {
 app.use("/api/v1/vehicles", vehicleRoutes);
 // Auth wale saare addresses /api/v1/auth se shuru honge
 app.use("/api/v1/auth", authRoutes);
+
+app.use("/api/v1/bookings", bookingRoutes);
 
 // App ko dusri files me use karne ke liye bahar bhejo
 // server.ts isi app ko chalayega

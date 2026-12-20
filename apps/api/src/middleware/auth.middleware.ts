@@ -66,3 +66,31 @@ export function requireAuth(
     });
   }
 }
+
+  // Sirf allowed roles ko aage jane do
+export function requireRole(...allowedRoles: string[]) {
+  return (
+    req: AuthenticatedRequest,
+    res: Response,
+    next: NextFunction,
+  ) => {
+    // Login hi nahi hai to pehle login lazmi hai
+    if (!req.user) {
+      return res.status(401).json({
+        success: false,
+        message: "Please log in to continue",
+      });
+    }
+
+    // User ka role allowed list me nahi hai
+    if (!allowedRoles.includes(req.user.role)) {
+      return res.status(403).json({
+        success: false,
+        message: "You do not have permission to perform this action",
+      });
+    }
+
+    // Role sahi hai, asal route ko chalne do
+    return next();
+  };
+}
