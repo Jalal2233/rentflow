@@ -8,6 +8,7 @@ import { z } from "zod";
 import type { AuthenticatedRequest } from "../../middleware/auth.middleware.js";
 import { VehicleModel } from "../vehicles/vehicle.model.js";
 import { BookingModel } from "./booking.model.js";
+import { UserModel } from "../users/user.model.js";
 
 // Frontend se sirf ye information qabool hogi
 const createBookingSchema = z.object({
@@ -330,6 +331,210 @@ export async function getMyBookings(
     return res.status(500).json({
       success: false,
       message: "Could not load your bookings. Please try again.",
+    });
+  }
+}
+// Owner ya branch manager ka mehfooz business scope
+function getBusinessScope(req: AuthenticatedRequest) {
+  if (!req.user?.businessId) {
+    return null;
+  }
+
+  const scope: Record<string, unknown> = {
+    businessId: req.user.businessId,
+  };
+
+  // Branch manager sirf apni branch dekh sakta hai
+  if (req.user.role === "branch_manager") {
+    if (!req.user.branchId) {
+      return null;
+    }
+
+    scope.branchId = req.user.branchId;
+  }
+
+  return scope;
+}
+
+// Owner ke liye booking ke sath customer ki basic maloomat
+function formatBusinessBooking(booking: any) {
+  const customer =
+    booking.customerId && typeof booking.customerId === "object"
+      ? booking.customerId
+      : null;
+
+  return {
+    ...formatBooking({
+      ...booking,
+      customerId: customer?._id ?? booking.customerId,
+    }),
+    customer: customer
+      ? {
+          id: customer._id,
+          name: customer.name,
+          email: customer.email,
+          phone: customer.phone,
+        }
+      : null,
+  };
+}
+
+// Business ki saari bookings lena
+export async function getBusinessBookings(
+  req: AuthenticatedRequest,
+  res: Response,
+) {
+  try {
+    const scope = getBusinessScope(req);
+
+    if (!scope) {
+      return res.status(403).json({
+        success: false,
+        message: "Your account is not linked to a business",
+      });
+    }
+
+    const bookings = await BookingModel.find(scope)
+      .populate({
+        path: "customerId",
+        model: UserModel,
+        select: "name email phone",
+      })
+      .sort({ createdAt: -1 })
+      .lean();
+
+    return res.status(200).json({
+      success: true,
+      count: bookings.length,
+      data: bookings.map(formatBusinessBooking),
+    });
+  } catch (error) {
+    console.error("Get business bookings error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Could not load business bookings. Please try again.",
+    });
+  }
+}
+
+// Booking confirm ya reject karne ke rules
+const updateBookingStatusSchema = z.object({
+  status: z.enum(["confirmed", "rejected"], {
+    message: "Status must be confirmed or rejected",
+  }),
+  reason: z.string().trim().max(500).optional(),
+});
+
+// Pending booking ko confirm ya reject karna
+export async function updateBookingStatus(
+  req: AuthenticatedRequest,
+  res: Response,
+) {
+  try {
+    const scope = getBusinessScope(req);
+
+    if (!scope) {
+      return res.status(403).json({
+        success: false,
+        message: "Your account is not linked to a business",
+      });
+    }
+
+    const bookingId = req.params.id;
+
+    if (!bookingId || !isValidObjectId(bookingId)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid booking",
+      });
+    }
+
+    const parsed = updateBookingStatusSchema.safeParse(req.body);
+
+    if (!parsed.success) {
+      return res.status(400).json({
+        success: false,
+        message: parsed.error.issues[0]?.message ?? "Invalid booking status",
+      });
+    }
+
+    // Booking sirf isi business ya branch ke andar dhoondni hai
+    const existingBooking = await BookingModel.findOne({
+      _id: bookingId,
+      ...scope,
+    });
+
+    if (!existingBooking) {
+      return res.status(404).json({
+        success: false,
+        message: "Booking not found",
+      });
+    }
+
+    if (existingBooking.status !== "pending") {
+      return res.status(409).json({
+        success: false,
+        message: "Only pending bookings can be confirmed or rejected",
+      });
+    }
+
+    // Hold khatam ho chuka ho to booking expire kar do
+    if (existingBooking.holdExpiresAt <= new Date()) {
+      existingBooking.status = "expired";
+      existingBooking.statusReason = "Booking hold expired";
+      await existingBooking.save();
+
+      return res.status(409).json({
+        success: false,
+        message: "This booking request has expired",
+      });
+    }
+
+    // Status sirf tab badlo jab booking abhi bhi pending ho
+    const updatedBooking = await BookingModel.findOneAndUpdate(
+      {
+        _id: bookingId,
+        ...scope,
+        status: "pending",
+      },
+      {
+        $set: {
+          status: parsed.data.status,
+          statusReason: parsed.data.reason ?? "",
+        },
+      },
+      {
+        returnDocument: "after",
+        runValidators: true,
+      },
+    ).populate({
+      path: "customerId",
+      model: UserModel,
+      select: "name email phone",
+    });
+
+    if (!updatedBooking) {
+      return res.status(409).json({
+        success: false,
+        message: "This booking was already updated",
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message:
+        parsed.data.status === "confirmed"
+          ? "Booking confirmed successfully"
+          : "Booking rejected successfully",
+      data: formatBusinessBooking(updatedBooking.toObject()),
+    });
+  } catch (error) {
+    console.error("Update booking status error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Could not update booking. Please try again.",
     });
   }
 }

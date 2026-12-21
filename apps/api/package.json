@@ -9,7 +9,8 @@
     "build": "tsc",
     "start": "node dist/server.js",
     "typecheck": "tsc --noEmit",
-    "seed": "tsx src/scripts/seed.ts"
+    "seed": "tsx src/scripts/seed.ts",
+    "create-owner": "tsx src/scripts/create-demo-owner.ts"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

@@ -1,7 +1,11 @@
 // RentFlow booking API
 // Kaam: Frontend se booking backend ko call karna
 
-import type { Booking, CreateBookingInput } from "@/types/booking";
+import type {
+  Booking,
+  BusinessBooking,
+  CreateBookingInput,
+} from "@/types/booking";
 
 // API ka address public hai, secret nahi
 const API_URL =
@@ -61,4 +65,22 @@ export function createBooking(input: CreateBookingInput) {
 // Login customer ki apni bookings lana
 export function getMyBookings() {
   return bookingRequest<Booking[]>("/api/v1/bookings/my");
+}
+// Owner apni business ki bookings lata hai
+export function getBusinessBookings() {
+  return bookingRequest<BusinessBooking[]>("/api/v1/bookings/business");
+}
+
+// Owner pending booking confirm ya reject karta hai
+export function updateBookingStatus(
+  bookingId: string,
+  status: "confirmed" | "rejected",
+) {
+  return bookingRequest<BusinessBooking>(
+    `/api/v1/bookings/${bookingId}/status`,
+    {
+      method: "PATCH",
+      body: JSON.stringify({ status }),
+    },
+  );
 }

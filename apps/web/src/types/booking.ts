@@ -39,3 +39,13 @@ export type CreateBookingInput = {
   idempotencyKey: string;
   customerNote?: string;
 };
+
+// Owner ko booking ke sath customer ki basic maloomat milti hain
+export type BusinessBooking = Booking & {
+  customer: {
+    id: string;
+    name: string;
+    email: string;
+    phone: string;
+  } | null;
+};

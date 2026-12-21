@@ -74,9 +74,18 @@ export default function AuthStatus() {
         <p className="text-sm text-zinc-700">
           Welcome, <span className="font-medium">{user.name}</span>
         </p>
-        <Link href="/my-bookings" className="text-sm font-medium underline">
-          My bookings
-        </Link>
+       {user.role === "customer" ? (
+  <Link href="/my-bookings" className="font-medium text-blue-700">
+    My bookings
+  </Link>
+) : null}
+
+      {user.role === "business_owner" ||
+      user.role === "branch_manager" ? (
+      <Link href="/admin/bookings" className="font-medium text-blue-700">
+       Admin bookings
+  </Link>
+) : null}
         <button
           type="button"
           onClick={handleLogout}
