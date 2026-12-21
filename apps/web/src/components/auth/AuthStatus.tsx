@@ -67,13 +67,16 @@ export default function AuthStatus() {
     return <p className="text-sm text-zinc-500">Checking account...</p>;
   }
 
-  // Login user ko naam aur logout button dikhao
+  // Login user ko naam, bookings link aur logout button dikhao
   if (user) {
     return (
       <div className="flex items-center gap-3">
         <p className="text-sm text-zinc-700">
           Welcome, <span className="font-medium">{user.name}</span>
         </p>
+        <Link href="/my-bookings" className="text-sm font-medium underline">
+          My bookings
+        </Link>
         <button
           type="button"
           onClick={handleLogout}

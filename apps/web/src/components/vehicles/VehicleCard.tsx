@@ -1,6 +1,7 @@
 // RentFlow vehicle card
 // Kaam: Ek car ki information card me dikhana
 
+import Link from "next/link";
 import type { Vehicle } from "@/types/vehicle";
 
 // Props matlab bahar se aane wala data
@@ -59,6 +60,14 @@ export default function VehicleCard({ vehicle }: VehicleCardProps) {
             Deposit Rs {vehicle.securityDeposit.toLocaleString("en-PK")}
           </p>
         </div>
+
+        {/* Car detail aur booking form ka link */}
+        <Link
+          href={`/cars/${vehicle._id}`}
+          className="block rounded-lg bg-zinc-900 px-4 py-2 text-center font-semibold text-white"
+        >
+          Book now
+        </Link>
       </div>
     </article>
   );
