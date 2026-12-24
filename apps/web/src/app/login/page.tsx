@@ -1,44 +1,50 @@
-// RentFlow login page
-// Kaam: customer ko email aur password se login karwana
-
 "use client";
+
+// Premium RentFlow login page
+// Kaam: customer aur business owner ko login karwana
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { FormEvent } from "react";
-
 import { loginCustomer } from "@/lib/auth-api";
 
+const inputClass =
+  "w-full rounded-2xl border border-white/10 bg-[#111a2d]/80 px-4 py-3.5 text-sm font-medium text-white outline-none transition placeholder:text-slate-500 hover:border-white/20 focus:border-orange-400 focus:bg-[#162137] focus:ring-4 focus:ring-orange-500/10 disabled:cursor-not-allowed disabled:opacity-60";
+
 export default function LoginPage() {
-  // Login ke baad dusre page par jane ke liye router
   const router = useRouter();
 
-  // Form ki values React state me rakhi jati hain
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-
-  // Error aur loading ki halat user ko dikhane ke liye
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
 
-  // Form submit hone par backend login API call hogi
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    // Browser ka default page refresh roko
     event.preventDefault();
-
     setError("");
     setIsLoading(true);
 
     try {
-      // Backend sahi login par httpOnly cookie set karega
-      await loginCustomer({ email, password });
+      const user = await loginCustomer({
+        email: email.trim().toLowerCase(),
+        password,
+      });
 
-      // Login ho gaya, homepage par le jao
-      router.push("/");
+      if (
+        user.role === "business_owner" ||
+        user.role === "branch_manager"
+      ) {
+        router.push("/admin/bookings");
+      } else if (user.role === "fleet_manager") {
+        router.push("/admin/vehicles");
+      } else {
+        router.push("/my-bookings");
+      }
+
       router.refresh();
     } catch (loginError) {
-      // Backend ka English error message user ko dikhao
       setError(
         loginError instanceof Error
           ? loginError.message
@@ -50,74 +56,149 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-md items-center px-4 py-10">
-      <section className="w-full rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm">
-        <h1 className="text-2xl font-bold text-zinc-900">
-          Welcome back
-        </h1>
-        <p className="mt-1 text-sm text-zinc-600">
-          Log in to manage your RentFlow bookings.
-        </p>
+    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#050816] px-4 py-8 text-white">
+      {/* Background car */}
+      <div className="pointer-events-none absolute inset-0">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/hero-car.webp"
+          alt=""
+          aria-hidden="true"
+          className="h-full w-full object-cover object-[64%_58%] brightness-110"
+        />
+        <div className="absolute inset-0 bg-[#050816]/75" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#050816]/40 via-transparent to-[#050816]" />
+      </div>
 
-        <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-          <div>
-            <label
-              htmlFor="email"
-              className="mb-1 block text-sm font-medium text-zinc-800"
+      <div className="pointer-events-none absolute -left-40 top-1/4 h-80 w-80 rounded-full bg-orange-500/10 blur-[120px]" />
+      <div className="pointer-events-none absolute -right-40 bottom-0 h-80 w-80 rounded-full bg-blue-500/10 blur-[120px]" />
+
+      <section className="relative w-full max-w-[460px]">
+        <div className="overflow-hidden rounded-[2rem] border border-white/10 bg-[#091120]/85 shadow-2xl shadow-black/60 backdrop-blur-2xl">
+          <div className="h-1 w-full bg-gradient-to-r from-transparent via-orange-400 to-transparent" />
+
+          <div className="p-6 sm:p-8">
+            <Link
+              href="/"
+              className="mx-auto flex w-fit items-center gap-3 transition hover:scale-[1.03]"
             >
-              Email address
-            </label>
-            <input
-              id="email"
-              type="email"
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-              autoComplete="email"
-              required
-              className="w-full rounded-lg border border-zinc-300 px-3 py-2 outline-none focus:border-zinc-900"
-              placeholder="you@example.com"
-            />
-          </div>
+              <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-orange-400 to-amber-600 text-xl font-black text-white shadow-lg shadow-orange-500/25">
+                R
+              </span>
+              <span>
+                <span className="block text-xl font-black tracking-tight">
+                  RentFlow
+                </span>
+                <span className="block text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400">
+                  Premium car rentals
+                </span>
+              </span>
+            </Link>
 
-          <div>
-            <label
-              htmlFor="password"
-              className="mb-1 block text-sm font-medium text-zinc-800"
+            <div className="mt-8 text-center">
+              <p className="text-[10px] font-black uppercase tracking-[0.3em] text-orange-400">
+                Welcome back
+              </p>
+              <h1 className="mt-2 text-3xl font-black tracking-tight">
+                Sign in to <span className="text-orange-400">RentFlow</span>
+              </h1>
+              <p className="mx-auto mt-3 max-w-xs text-sm leading-6 text-slate-400">
+                Access your account and manage your rental experience.
+              </p>
+            </div>
+
+            <form onSubmit={handleSubmit} className="mt-8 space-y-5">
+              <label className="block">
+                <span className="mb-2 block text-xs font-bold text-slate-200">
+                  Email address
+                </span>
+                <input
+                  type="email"
+                  value={email}
+                  onChange={(event) => setEmail(event.target.value)}
+                  autoComplete="email"
+                  required
+                  disabled={isLoading}
+                  placeholder="you@example.com"
+                  className={inputClass}
+                />
+              </label>
+
+              <label className="block">
+                <span className="mb-2 block text-xs font-bold text-slate-200">
+                  Password
+                </span>
+                <span className="relative block">
+                  <input
+                    type={showPassword ? "text" : "password"}
+                    value={password}
+                    onChange={(event) => setPassword(event.target.value)}
+                    autoComplete="current-password"
+                    required
+                    disabled={isLoading}
+                    placeholder="Enter your password"
+                    className={`${inputClass} pr-16`}
+                  />
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setShowPassword((current) => !current)
+                    }
+                    className="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-black text-orange-300 hover:text-orange-200"
+                  >
+                    {showPassword ? "Hide" : "Show"}
+                  </button>
+                </span>
+              </label>
+
+              {error && (
+                <div
+                  role="alert"
+                  className="rounded-2xl border border-red-400/20 bg-red-500/10 px-4 py-3 text-sm font-medium text-red-200"
+                >
+                  {error}
+                </div>
+              )}
+
+              <button
+                type="submit"
+                disabled={isLoading}
+                className="flex w-full items-center justify-center gap-3 rounded-2xl bg-gradient-to-r from-orange-500 to-amber-500 px-5 py-4 text-sm font-black text-white shadow-xl shadow-orange-500/20 transition hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0"
+              >
+                {isLoading ? (
+                  <>
+                    <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />
+                    Signing you in...
+                  </>
+                ) : (
+                  "Sign in to your account →"
+                )}
+              </button>
+            </form>
+
+            <div className="mt-7 border-t border-white/[0.07] pt-6 text-center">
+              <p className="text-sm text-slate-400">
+                New to RentFlow?{" "}
+                <Link
+                  href="/register"
+                  className="font-black text-orange-300 underline decoration-orange-400/50 decoration-2 underline-offset-4 hover:text-orange-200"
+                >
+                  Create an account
+                </Link>
+              </p>
+            </div>
+
+            <Link
+              href="/"
+              className="mt-5 flex items-center justify-center text-xs font-bold text-slate-500 transition hover:text-white"
             >
-              Password
-            </label>
-            <input
-              id="password"
-              type="password"
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-              autoComplete="current-password"
-              required
-              className="w-full rounded-lg border border-zinc-300 px-3 py-2 outline-none focus:border-zinc-900"
-              placeholder="Enter your password"
-            />
+              ← Back to homepage
+            </Link>
           </div>
+        </div>
 
-          {error ? (
-            <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
-              {error}
-            </p>
-          ) : null}
-
-          <button
-            type="submit"
-            disabled={isLoading}
-            className="w-full rounded-lg bg-zinc-900 px-4 py-2 font-medium text-white disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            {isLoading ? "Logging in..." : "Log in"}
-          </button>
-        </form>
-
-        <p className="mt-5 text-center text-sm text-zinc-600">
-          New to RentFlow?{" "}
-          <Link href="/register" className="font-medium text-zinc-900 underline">
-            Create an account
-          </Link>
+        <p className="mt-6 text-center text-[10px] font-medium tracking-wide text-slate-500">
+          © 2026 RentFlow. Premium mobility, simplified.
         </p>
       </section>
     </main>

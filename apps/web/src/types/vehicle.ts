@@ -17,8 +17,6 @@ export type Vehicle = {
   // Ek din ka rent, rupees me
   dailyRate: number;
   securityDeposit: number;
-  mileageLimitPerDay: number;
-  extraKmRate: number;
   images: string[];
   features: string[];
   status: "available" | "maintenance" | "inactive";
