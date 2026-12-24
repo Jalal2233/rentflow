@@ -15,6 +15,9 @@ import cookieParser from "cookie-parser";
 
 import bookingRoutes from "./modules/bookings/booking.routes.js";
 
+import path from "node:path";
+import { vehicleUploadFolder } from "./middleware/upload.middleware.js";
+
 // Express app banao. Saare routes aur settings isi par lageinge
 const app = express();
 
@@ -37,6 +40,12 @@ app.use(express.json());
 
 // Aane wali cookies ko req.cookies me rakho
 app.use(cookieParser());
+
+// Upload hui car images ko website par show karo
+app.use(
+  "/uploads",
+  express.static(path.dirname(vehicleUploadFolder)),
+);
 
 // Health check route: ye sirf ye batata hai ke backend zinda hai
 // Browser me http://localhost:5000/api/v1/health khol kar test hoga

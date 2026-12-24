@@ -75,10 +75,8 @@ const vehicleSchema = new Schema(
     securityDeposit: { type: Number, required: true, min: 0 },
 
     // Ek din me kitne kilometer rent me shamil hain
-    mileageLimitPerDay: { type: Number, required: true, min: 0 },
 
     // Limit se zyada har kilometer ka charge
-    extraKmRate: { type: Number, required: true, min: 0 },
 
     // Car ki photos ke links, abhi khaali list bhi chalegi
     images: { type: [String], default: [] },
